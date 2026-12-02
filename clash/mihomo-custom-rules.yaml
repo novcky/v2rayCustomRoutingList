@@ -37,6 +37,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/01-crack-block.yaml
     path: ./ruleset/custom/01-crack-block.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-02-bt-direct:
@@ -45,6 +46,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/02-bt-direct.yaml
     path: ./ruleset/custom/02-bt-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-03-ip-proxy:
@@ -53,6 +55,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/03-ip-proxy.yaml
     path: ./ruleset/custom/03-ip-proxy.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-04-ip-direct:
@@ -61,6 +64,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/04-ip-direct.yaml
     path: ./ruleset/custom/04-ip-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-05-steam-proxy:
@@ -69,6 +73,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/05-steam-proxy.yaml
     path: ./ruleset/custom/05-steam-proxy.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-06-steam-direct:
@@ -77,6 +82,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/06-steam-direct.yaml
     path: ./ruleset/custom/06-steam-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-07-domain-direct:
@@ -85,6 +91,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/07-domain-direct.yaml
     path: ./ruleset/custom/07-domain-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-08-domain-proxy:
@@ -93,6 +100,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/08-domain-proxy.yaml
     path: ./ruleset/custom/08-domain-proxy.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-10-domain-category-direct:
@@ -101,6 +109,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/10-domain-category-direct.yaml
     path: ./ruleset/custom/10-domain-category-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-11-domain-region-direct:
@@ -109,6 +118,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/11-domain-region-direct.yaml
     path: ./ruleset/custom/11-domain-region-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-12-ip-region-direct:
@@ -117,6 +127,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/12-ip-region-direct.yaml
     path: ./ruleset/custom/12-ip-region-direct.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-13-domain-category-proxy:
@@ -125,6 +136,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/13-domain-category-proxy.yaml
     path: ./ruleset/custom/13-domain-category-proxy.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-14-ip-category-proxy:
@@ -133,6 +145,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/14-ip-category-proxy.yaml
     path: ./ruleset/custom/14-ip-category-proxy.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
   custom-15-domain-region-proxy:
@@ -141,6 +154,7 @@ rule-providers:
     format: yaml
     url: https://raw.githubusercontent.com/novcky/v2rayCustomRoutingList/main/clash/rules/15-domain-region-proxy.yaml
     path: ./ruleset/custom/15-domain-region-proxy.yaml
+    proxy: 🚀 手动选择
     interval: 86400
 
 rules:

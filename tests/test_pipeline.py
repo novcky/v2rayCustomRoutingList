@@ -87,6 +87,7 @@ class PipelineTests(unittest.TestCase):
             self.assertIn("全端口/全流量兜底规则已折叠为 MATCH,🐟 漏网策略", main_text)
             self.assertIn("      - 🚀 手动选择\n      - ♻️ 自动选择\n      - 🎯 全球直连", main_text)
             self.assertIn("enhanced-mode: redir-host", redir_host_text)
+            self.assertIn("  ipv6: false", redir_host_text)
             self.assertIn("client-fingerprint: chrome", redir_host_text)
             self.assertNotIn("global-client-fingerprint", redir_host_text)
             self.assertIn("全端口/全流量兜底规则已折叠为 MATCH,🐟 漏网策略", redir_host_text)
@@ -101,9 +102,10 @@ class PipelineTests(unittest.TestCase):
                 redir_host_text,
             )
             self.assertIn(
-                "  proxy-server-nameserver:\n    - https://dns.cloudflare.com/dns-query\n    - https://dns.google/dns-query",
+                "  proxy-server-nameserver:\n    - https://doh.pub/dns-query\n    - https://dns.alidns.com/dns-query",
                 redir_host_text,
             )
+            self.assertIn("    proxy: 🚀 手动选择", redir_host_text)
             self.assertNotIn("223.5.5.5/dns-query", redir_host_text)
             self.assertNotIn("120.53.53.53", redir_host_text)
             self.assertNotIn("223.5.5.5/dns-query", fake_ip_text)
@@ -114,6 +116,7 @@ class PipelineTests(unittest.TestCase):
             self.assertNotIn("profile:\n  store-fake-ip: false", redir_host_text)
             self.assertNotIn("fake-ip-filter", redir_host_text)
             self.assertIn("enhanced-mode: fake-ip", fake_ip_text)
+            self.assertIn("  ipv6: false", fake_ip_text)
             self.assertIn("client-fingerprint: chrome", fake_ip_text)
             self.assertNotIn("global-client-fingerprint", fake_ip_text)
             self.assertIn("profile:\n  store-fake-ip: false", fake_ip_text)
@@ -149,7 +152,7 @@ class PipelineTests(unittest.TestCase):
             self.assertIn("enhanced-mode: fake-ip", template_text)
             self.assertIn("fake-ip-filter:", template_text)
             self.assertIn(
-                "# 6) DNS 上游固定为 Cloudflare / Google DoH；国内 DNS 仅用于 cn/private 直连。",
+                "# 6) DNS 分层：外部域名使用 Cloudflare / Google DoH；代理节点引导解析使用可直连的境内 DoH；cn/private 使用直连 DNS。",
                 template_text,
             )
             self.assertNotIn("force-dns-mapping: true", template_text)

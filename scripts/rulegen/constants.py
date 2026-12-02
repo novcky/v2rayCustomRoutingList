@@ -42,6 +42,18 @@ TEMPLATE_LOCAL_DNS_DOMAINS_FILE = "template.local-dns-domains.txt"
 #   适合 Gemini / Google 这类对双栈出口一致性更敏感的站点，格式同样复用 nameserver-policy 的 key。
 TEMPLATE_DISABLE_IPV6_DOMAINS_FILE = "template.disable-ipv6-domains.txt"
 
+# DNS 分成两条链路：普通查询使用境外加密 DNS，避免外部域名落到系统解析器；
+# 代理节点的引导解析使用可直连的境内加密 DNS，避免“代理尚未建立，DNS 却要求代理”
+# 的启动死循环。两组地址都使用 DoH，不把普通 DNS 查询降级为明文 UDP。
+PUBLIC_DOH_NAMESERVERS = [
+    "https://dns.cloudflare.com/dns-query",
+    "https://dns.google/dns-query",
+]
+BOOTSTRAP_DOH_NAMESERVERS = [
+    "https://doh.pub/dns-query",
+    "https://dns.alidns.com/dns-query",
+]
+
 # redir-host 的默认内网/开发域名基线：
 # 1) 这些后缀的共同点是“更适合走客户端所在网络的本地 DNS”，而不是默认公网 nameserver。
 # 2) 这里刻意不包含 localhost / *.localhost：这类名字更依赖本机 hosts/回环语义，

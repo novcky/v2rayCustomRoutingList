@@ -11,9 +11,10 @@
 ## 固定原则
 
 - 默认模板使用 `redir-host`，且“漏网策略”默认首选代理；如需兼容旧行为，可通过参数生成 `fake-ip` 模板。
-- DNS 上游固定为 Cloudflare / Google DoH；国内 DNS 仅用于 `geosite:cn/private` 与本地域名直连，不通过参数切换。
+- DNS 分层：普通外部域名使用 Cloudflare / Google DoH；代理节点引导解析使用可直连的境内 DoH；`geosite:cn/private` 与本地域名使用直连 DNS。
+- 规则 provider 默认通过 `🚀 手动选择` 下载，确保 GitHub Raw 在直连不可达时仍可更新。
 - 默认模板会把常见内网/开发域名定向到 `direct-nameserver`；如需解析自定义内网域名，可在 `clash/template.local-dns-servers.txt` 与 `clash/template.local-dns-domains.txt` 中补充本地 DNS。
-- 如需保留全局 `IPv6`、但让少数双栈站点仅返回 `A` 记录，可在 `clash/template.disable-ipv6-domains.txt` 中补充域名模式。
+- 模板默认关闭 `IPv6`、优先使用 `IPv4`；如需在自定义模板中重新启用 IPv6，可再使用 `clash/template.disable-ipv6-domains.txt` 对少数域名单独控制 `AAAA`。
 - 正常环境默认：不把外部异常场景（例如默认有代理环境）写成项目默认前提。
 - 职责边界清晰：仓库只保证可控范围内的规则生成与模板一致性。
 

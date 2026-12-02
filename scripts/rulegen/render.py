@@ -6,8 +6,10 @@ import re
 from pathlib import Path
 
 from .constants import (
+    BOOTSTRAP_DOH_NAMESERVERS,
     FAKE_IP_FILTER_BASELINE,
     LOCAL_DNS_POLICY_BASELINE,
+    PUBLIC_DOH_NAMESERVERS,
     TEMPLATE_DISABLE_IPV6_DOMAINS_FILE,
     TEMPLATE_LOCAL_DNS_DOMAINS_FILE,
     TEMPLATE_LOCAL_DNS_SERVERS_FILE,
@@ -131,6 +133,8 @@ def write_main_file(
             f"    url: https://raw.githubusercontent.com/{repo}/{branch}/clash/rules/{rule.file_name}"
         )
         lines.append(f"    path: ./ruleset/custom/{rule.file_name}")
+        # 规则文件通常托管在 GitHub；明确走代理，避免更新请求被默认直连阻断。
+        lines.append("    proxy: 🚀 手动选择")
         lines.append(f"    interval: {interval}")
         lines.append("")
 
@@ -287,7 +291,7 @@ def write_readme(path: Path) -> None:
         "3. 如需独立维护策略组，可参考 `proxy-groups-custom.example.yaml`。",
         "4. 如需继续沿用 v2ray 基础库，可合并 `geox-url-v2ray-rules-dat.yaml`。",
         "5. 如需让默认模板识别更多内网 / 开发域名，可在 `clash/template.local-dns-servers.txt` 与 `clash/template.local-dns-domains.txt` 中补充本地 DNS。",
-        "6. 如需保留全局 IPv6、但让少数双栈站点仅返回 A 记录，可在 `clash/template.disable-ipv6-domains.txt` 中补充域名模式。",
+        "6. 模板默认关闭 IPv6、优先使用 IPv4；如需在自定义模板中重新启用 IPv6，可再使用 `clash/template.disable-ipv6-domains.txt` 对少数域名单独控制 AAAA。",
         "",
         "## 兼容差异",
         "",
@@ -300,10 +304,11 @@ def write_readme(path: Path) -> None:
         "- `redir-host` 模式默认内置 `sniffer` 基线，减少真实 IP 连接下的分流误判。",
         "- 默认模板会把常见内网 / 开发域名模式定向到 `direct-nameserver`，降低多端联调时被公网 DNS 抢答的概率。",
         "- 如需解析自定义内网域名，可在 `clash/template.local-dns-servers.txt` / `clash/template.local-dns-domains.txt` 中补充本地 DNS。",
-        "- 如需保留全局 IPv6、但让少数站点禁用 AAAA，可在 `clash/template.disable-ipv6-domains.txt` 中补充域名模式；生成器会把这些域名定向到附带 `disable-ipv6=true` 的公网 DNS。",
+        "- 模板默认关闭 IPv6，优先使用 IPv4；`clash/template.disable-ipv6-domains.txt` 仅在自定义模板重新启用 IPv6 时用于对少数域名禁用 AAAA。",
         "- DNS 默认按“显式直连少数规则 + MATCH 默认代理”建模：`nameserver` 走可信公网解析，`geosite:cn/private` 走 `direct-nameserver`。",
         "- `ping` / `ICMP` 不属于 `sniffer` 覆盖范围；验证 `redir-host` 是否生效时，应优先使用浏览器、`curl` 或脚本里的 HTTP/TLS/QUIC 请求。",
-        "- DNS 上游固定为 Cloudflare / Google DoH；国内 DNS 仅用于 `geosite:cn/private` 与本地域名直连，不随参数变化。",
+        "- DNS 分层：普通外部域名使用 Cloudflare / Google DoH；代理节点引导解析使用可直连的境内 DoH；`geosite:cn/private` 与本地域名使用直连 DNS。",
+        "- 规则 provider 默认通过 `🚀 手动选择` 下载，确保 GitHub Raw 在直连不可达时仍可更新。",
         "- 纯 `0-65535` / `1-65535` 全端口兜底规则会自动转换为 `MATCH`。",
         "- 订阅站模板中，末尾 `MATCH` 固定指向“漏网策略”组，且该组默认首选代理，便于按需切换直连/代理。",
         "- `enabled=false` 条目不会生成 provider 文件与 provider 声明，仅保留注释方便回滚。",
@@ -364,8 +369,10 @@ def resolve_template_dns_servers(
     default_nameserver = ["223.5.5.5", "119.29.29.29"]
     # 用户补充的局域网 DNS 需要排在前面，才能真正接住 home.arpa / 公司内网域名这类“只在本地可解析”的请求。
     direct_nameserver = merge_unique_items(template_local_dns_servers, ["223.5.5.5", "119.29.29.29"])
-    nameserver = ["https://dns.cloudflare.com/dns-query", "https://dns.google/dns-query"]
-    proxy_server_nameserver = list(nameserver)
+    # 普通域名解析走境外 DoH，避免未命中 nameserver-policy 的外部域名泄漏给本地解析器。
+    nameserver = list(PUBLIC_DOH_NAMESERVERS)
+    # 代理节点本身必须在代理建立前解析；这里使用可直连的加密 DoH，避免启动死循环。
+    proxy_server_nameserver = list(BOOTSTRAP_DOH_NAMESERVERS)
     return nameserver, default_nameserver, direct_nameserver, proxy_server_nameserver
 
 
@@ -398,7 +405,8 @@ def append_template_dns(
 
     lines.append("dns:")
     lines.append("  enable: true")
-    lines.append("  ipv6: true")
+    # 当前网络的 IPv6 稳定性不足时，默认只返回 A 记录，避免 AAAA 优先导致连接超时或旁路。
+    lines.append("  ipv6: false")
     lines.append("  respect-rules: true")
     lines.append(f"  enhanced-mode: {template_dns_mode}")
     lines.append("  nameserver:")
@@ -416,14 +424,14 @@ def append_template_dns(
     for item in direct_nameserver:
         lines.append(f"      - {item}")
     lines.append("    geosite:geolocation-!cn:")
-    lines.append("      - https://dns.cloudflare.com/dns-query")
-    lines.append("      - https://dns.google/dns-query")
+    for item in PUBLIC_DOH_NAMESERVERS:
+        lines.append(f"      - {item}")
     lines.append("    +.cloudflare.com:")
-    lines.append("      - https://dns.cloudflare.com/dns-query")
-    lines.append("      - https://dns.google/dns-query")
+    for item in PUBLIC_DOH_NAMESERVERS:
+        lines.append(f"      - {item}")
     lines.append("    +.turnstile.com:")
-    lines.append("      - https://dns.cloudflare.com/dns-query")
-    lines.append("      - https://dns.google/dns-query")
+    for item in PUBLIC_DOH_NAMESERVERS:
+        lines.append(f"      - {item}")
     # 常见内网/开发域名应优先落到 direct-nameserver：
     # 1) 让 redir-host 在本地联调时先走“本地 DNS + 直连”路径，而不是默认公网解析；
     # 2) 当用户补充 template.local-dns-servers.txt 时，同一份模板即可无缝吸收这些本地域名。
@@ -549,12 +557,12 @@ def write_subscription_template(
     lines.append("# 3) 末尾 MATCH 固定使用“漏网策略”组；该组默认首选代理，仍可在客户端切换直连/代理。")
     lines.append(f"# 4) 当前模板档位：{template_profile}。")
     lines.append(f"# 5) 当前 DNS 模式：{template_dns_mode}。")
-    lines.append("# 6) DNS 上游固定为 Cloudflare / Google DoH；国内 DNS 仅用于 cn/private 直连。")
+    lines.append("# 6) DNS 分层：外部域名使用 Cloudflare / Google DoH；代理节点引导解析使用可直连的境内 DoH；cn/private 使用直连 DNS。")
     lines.append(
         f"# 7) 如需补充内网 / 开发域名解析，可在同目录维护 {TEMPLATE_LOCAL_DNS_SERVERS_FILE} / {TEMPLATE_LOCAL_DNS_DOMAINS_FILE}。"
     )
     lines.append(
-        f"# 8) 如需保留全局 IPv6、但让少数站点强制仅返回 A 记录，可在同目录维护 {TEMPLATE_DISABLE_IPV6_DOMAINS_FILE}。"
+        f"# 8) 当前模板默认关闭 IPv6；如在自定义模板中重新启用 IPv6，可在同目录维护 {TEMPLATE_DISABLE_IPV6_DOMAINS_FILE}。"
     )
     lines.append("")
     lines.append("mixed-port: 7897")
@@ -671,6 +679,8 @@ def write_subscription_template(
             f"    url: https://raw.githubusercontent.com/{repo}/{branch}/clash/rules/{rule.file_name}"
         )
         lines.append(f"    path: ./providers/custom/{rule.file_name}")
+        # 规则文件通常托管在 GitHub；明确走代理，避免更新请求被默认直连阻断。
+        lines.append("    proxy: 🚀 手动选择")
         lines.append(f"    interval: {interval}")
 
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
