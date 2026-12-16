@@ -4,7 +4,6 @@ payload:
   - DOMAIN,cdn.onenote.net
   - DOMAIN,default.exp-tas.com
   - DOMAIN,docs.live.net
-  - DOMAIN-SUFFIX,bitwarden.com
   - DOMAIN-SUFFIX,cline.bot
   - DOMAIN-SUFFIX,code.visualstudio.com
   - DOMAIN-SUFFIX,codebuddy.ai

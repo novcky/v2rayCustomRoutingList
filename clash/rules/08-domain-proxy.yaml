@@ -14,6 +14,7 @@ payload:
   - DOMAIN-SUFFIX,asrock.com
   - DOMAIN-SUFFIX,axure.com
   - DOMAIN-SUFFIX,babelnet.org
+  - DOMAIN-SUFFIX,bitwarden.com
   - DOMAIN-SUFFIX,canonical.com
   - DOMAIN-SUFFIX,cdn.jsdelivr.net
   - DOMAIN-SUFFIX,cdn.v82u1l.com
